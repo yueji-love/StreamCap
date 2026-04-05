@@ -514,6 +514,16 @@ class SettingsPage(PageBase):
                             ),
                         ),
                         self.create_setting_row(
+                            self._["stream_start_push_repeat_count"],
+                            ft.TextField(
+                                value=self.get_config_value("stream_start_push_repeat_count", "1"),
+                                width=300,
+                                keyboard_type=ft.KeyboardType.NUMBER,
+                                data="stream_start_push_repeat_count",
+                                on_change=self.on_change,
+                            ),
+                        ),
+                        self.create_setting_row(
                             self._["close_broadcast_push_enabled"],
                             ft.Switch(
                                 value=self.get_config_value("stream_end_notification_enabled"),

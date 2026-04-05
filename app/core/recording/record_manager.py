@@ -350,9 +350,14 @@ class RecordingManager:
                     "[time]", push_at).replace("[title]", recording.live_title or "None")
                 msg_title = user_config.get("custom_notification_title").strip()
                 msg_title = msg_title or self._["status_notify"]
+                try:
+                    repeat_count = int(user_config.get("stream_start_push_repeat_count", 1))
+                except (TypeError, ValueError):
+                    repeat_count = 1
+                repeat_count = max(1, repeat_count)
 
                 BackgroundService.get_instance().add_task(
-                    msg_manager.push_messages_sync, msg_title, push_content
+                    msg_manager.push_messages_sync, msg_title, push_content, repeat_count
                 )
                 recording.notified_live_start = True
 

@@ -257,6 +257,7 @@
     "system_status_bar_notification_enabled": "系统栏通知开启",
     "open_broadcast_push_enabled": "开播推送开启",
     "close_broadcast_push_enabled": "关播推送开启",
+    "stream_start_push_repeat_count": "开播立即推送次数",
     "only_notify_no_record": "仅通知不录制",
     "notify_loop_time": "只推送循环时间",
     "custom_push_settings": "自定义推送设置",

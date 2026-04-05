@@ -46,15 +46,15 @@ class NotificationService:
 
     async def send_to_wechat(self, url: str, title: str, content: str) -> dict[str, Any]:
         results = {"success": [], "error": []}
-        api_list = url.replace("，", ",").split(",") if url.strip() else []
+        api_list = [u.strip() for u in url.replace("，", ",").split(",") if u.strip()]
         for api in api_list:
-            json_data = {"title": title, "content": content}
+            json_data = {"msgtype": "text", "text": {"content": f"{title}\n{content}"}}
             resp = await self._async_post(api, json_data)
-            if resp.get("code") == 200:
+            if resp.get("errcode") == 0 or resp.get("code") == 200:
                 results["success"].append(api)
             else:
                 results["error"].append(api)
-                logger.info(f"WeChat push failed, push address: {api},  Failure message: {json_data.get('msg')}")
+                logger.info(f"WeChat push failed, push address: {api},  Failure message: {resp.get('errmsg')}")
         return results
 
     @staticmethod

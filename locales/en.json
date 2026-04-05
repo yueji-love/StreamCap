@@ -257,6 +257,7 @@
     "system_status_bar_notification_enabled": "System Bar Notification",
     "open_broadcast_push_enabled": "Broadcast Start Push",
     "close_broadcast_push_enabled": "Broadcast End Push",
+    "stream_start_push_repeat_count": "Start Push Repeat Count",
     "only_notify_no_record": "Only notify without recording",
     "notify_loop_time": "Only notify loop time",
     "custom_push_settings": "Custom Push Settings",

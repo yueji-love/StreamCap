@@ -27,6 +27,7 @@
     "system_notification_enabled": true,
     "stream_start_notification_enabled": false,
     "stream_end_notification_enabled": false,
+    "stream_start_push_repeat_count": "1",
     "only_notify_no_record": false,
     "custom_notification_title": "",
     "custom_stream_start_content": "",

@@ -84,87 +84,89 @@ class MessagePusher:
         if result.get("error") or (not result.get("success") and not result.get("error")):
             logger.error(f"Push {service_name} message failed: {result['error']}")
 
-    def push_messages_sync(self, msg_title: str, push_content: str) -> None:
+    def push_messages_sync(self, msg_title: str, push_content: str, repeat_count: int = 1) -> None:
         loop = asyncio.new_event_loop()
         asyncio.set_event_loop(loop)
         try:
-            loop.run_until_complete(self.push_messages(msg_title, push_content))
+            loop.run_until_complete(self.push_messages(msg_title, push_content, repeat_count=repeat_count))
         finally:
             loop.close()
 
-    async def push_messages(self, msg_title: str, push_content: str) -> None:
+    async def push_messages(self, msg_title: str, push_content: str, repeat_count: int = 1) -> None:
         """Push messages to all enabled notification services"""
-        if self.settings.user_config.get("dingtalk_enabled"):
-            result = await self.notifier.send_to_dingtalk(
-                url=self.settings.user_config.get("dingtalk_webhook_url"),
-                content=push_content,
-                number=self.settings.user_config.get("dingtalk_at_objects"),
-                is_atall=self.settings.user_config.get("dingtalk_at_all"),
-            )
-            self.log_push_result("DingTalk", result)
+        repeat_count = repeat_count if isinstance(repeat_count, int) and repeat_count > 0 else 1
+        for _ in range(repeat_count):
+            if self.settings.user_config.get("dingtalk_enabled"):
+                result = await self.notifier.send_to_dingtalk(
+                    url=self.settings.user_config.get("dingtalk_webhook_url"),
+                    content=push_content,
+                    number=self.settings.user_config.get("dingtalk_at_objects"),
+                    is_atall=self.settings.user_config.get("dingtalk_at_all"),
+                )
+                self.log_push_result("DingTalk", result)
 
-        if self.settings.user_config.get("wechat_enabled"):
-            result = await self.notifier.send_to_wechat(
-                url=self.settings.user_config.get("wechat_webhook_url"), title=msg_title, content=push_content
-            )
-            self.log_push_result("Wechat", result)
+            if self.settings.user_config.get("wechat_enabled"):
+                result = await self.notifier.send_to_wechat(
+                    url=self.settings.user_config.get("wechat_webhook_url"), title=msg_title, content=push_content
+                )
+                self.log_push_result("Wechat", result)
 
-        if self.settings.user_config.get("bark_enabled"):
-            result = await self.notifier.send_to_bark(
-                api=self.settings.user_config.get("bark_webhook_url"),
-                title=msg_title,
-                content=push_content,
-                level=self.settings.user_config.get("bark_interrupt_level"),
-                sound=self.settings.user_config.get("bark_sound"),
-            )
-            self.log_push_result("Bark", result)
+            if self.settings.user_config.get("bark_enabled"):
+                result = await self.notifier.send_to_bark(
+                    api=self.settings.user_config.get("bark_webhook_url"),
+                    title=msg_title,
+                    content=push_content,
+                    level=self.settings.user_config.get("bark_interrupt_level"),
+                    sound=self.settings.user_config.get("bark_sound"),
+                )
+                self.log_push_result("Bark", result)
 
-        if self.settings.user_config.get("ntfy_enabled"):
-            result = await self.notifier.send_to_ntfy(
-                api=self.settings.user_config.get("ntfy_server_url"),
-                title=msg_title,
-                content=push_content,
-                tags=self.settings.user_config.get("ntfy_tags"),
-                action_url=self.settings.user_config.get("ntfy_action_url"),
-                email=self.settings.user_config.get("ntfy_email"),
-            )
-            self.log_push_result("Ntfy", result)
+            if self.settings.user_config.get("ntfy_enabled"):
+                result = await self.notifier.send_to_ntfy(
+                    api=self.settings.user_config.get("ntfy_server_url"),
+                    title=msg_title,
+                    content=push_content,
+                    tags=self.settings.user_config.get("ntfy_tags"),
+                    action_url=self.settings.user_config.get("ntfy_action_url"),
+                    email=self.settings.user_config.get("ntfy_email"),
+                )
+                self.log_push_result("Ntfy", result)
 
-        if self.settings.user_config.get("telegram_enabled"):
-            result = await self.notifier.send_to_telegram(
-                chat_id=self.settings.user_config.get("telegram_chat_id"),
-                token=self.settings.user_config.get("telegram_api_token"),
-                content=push_content,
-                proxy=self._get_proxy(),
-            )
-            self.log_push_result("Telegram", result)
+            if self.settings.user_config.get("telegram_enabled"):
+                result = await self.notifier.send_to_telegram(
+                    chat_id=self.settings.user_config.get("telegram_chat_id"),
+                    token=self.settings.user_config.get("telegram_api_token"),
+                    content=push_content,
+                    proxy=self._get_proxy(),
+                )
+                self.log_push_result("Telegram", result)
 
-        if self.settings.user_config.get("email_enabled"):
-            result = await self.notifier.send_to_email(
-                email_host=self.settings.user_config.get("smtp_server"),
-                login_email=self.settings.user_config.get("email_username"),
-                password=self.settings.user_config.get("email_password"),
-                sender_email=self.settings.user_config.get("sender_email"),
-                sender_name=self.settings.user_config.get("sender_name"),
-                to_email=self.settings.user_config.get("recipient_email"),
-                title=msg_title,
-                content=push_content,
-            )
-            self.log_push_result("Email", result)
+            if self.settings.user_config.get("email_enabled"):
+                result = await self.notifier.send_to_email(
+                    email_host=self.settings.user_config.get("smtp_server"),
+                    login_email=self.settings.user_config.get("email_username"),
+                    password=self.settings.user_config.get("email_password"),
+                    sender_email=self.settings.user_config.get("sender_email"),
+                    sender_name=self.settings.user_config.get("sender_name"),
+                    to_email=self.settings.user_config.get("recipient_email"),
+                    title=msg_title,
+                    content=push_content,
+                )
+                self.log_push_result("Email", result)
 
-        if self.settings.user_config.get("serverchan_enabled"):
-            result = await self.notifier.send_to_serverchan(
-                sendkey=self.settings.user_config.get("serverchan_sendkey"),
-                title=msg_title,
-                content=push_content,
-                channel=self.settings.user_config.get("serverchan_channel", 9),
-                tags=self.settings.user_config.get("serverchan_tags", "Live Status Update"),
-            )
-            self.log_push_result("ServerChan", result)
+            if self.settings.user_config.get("serverchan_enabled"):
+                result = await self.notifier.send_to_serverchan(
+                    sendkey=self.settings.user_config.get("serverchan_sendkey"),
+                    title=msg_title,
+                    content=push_content,
+                    channel=self.settings.user_config.get("serverchan_channel", 9),
+                    tags=self.settings.user_config.get("serverchan_tags", "Live Status Update"),
+                )
+                self.log_push_result("ServerChan", result)
 
-        if self.settings.user_config.get("feishu_enabled"):
-            result = await self.notifier.send_to_feishu(
-                url=self.settings.user_config.get("feishu_webhook_url"),
-                content=push_content,
-            )
-            self.log_push_result("Feishu", result)
+            if self.settings.user_config.get("feishu_enabled"):
+                result = await self.notifier.send_to_feishu(
+                    url=self.settings.user_config.get("feishu_webhook_url"),
+                    content=push_content,
+                )
+                self.log_push_result("Feishu", result)
