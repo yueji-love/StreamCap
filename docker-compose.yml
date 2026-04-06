@@ -1,20 +1,20 @@
-
 services:
   streamcap:
-    image: ihmily/streamcap
+    build: .             # 核心修改：改为本地构建，不再拉取官方镜像
     tty: true
     ports:
-      - "${PORT:-6006}:${PORT:-6006}"
+      - "6006:6006"      # 核心修改：去掉变量，直接固定端口，兼容所有版本
     environment:
-      - PORT=${PORT:-6006}
-      - TZ=${TZ:-Asia/Shanghai}
+      - PORT=6006
+      - TZ=Asia/Shanghai
     volumes:
+      - .:/app           # 核心修改：添加目录挂载，方便以后改代码立即生效
       - ./logs:/app/logs
       - ./config:/app/config
       - ./downloads:/app/downloads
       - ./.env:/app/.env
     healthcheck:
-      test: ["CMD", "sh", "-c", "curl -f http://localhost:${PORT:-6006}/about"]
+      test: ["CMD", "curl", "-f", "http://localhost:6006/about"]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -22,20 +22,20 @@ services:
       - streamcap-network
 
   video_api:
-      image: ihmily/streamcap
-      command: python -m app.api.video_stream_service
-      ports:
-        - "${VIDEO_API_PORT:-6007}:${VIDEO_API_PORT:-6007}"
-      environment:
-        - TZ=${TZ:-Asia/Shanghai}
-        - CUSTOM_VIDEO_ROOT_DIR=${CUSTOM_VIDEO_ROOT_DIR:-./downloads}
-      volumes:
-        - ./downloads:/app/downloads
-        - ./.env:/app/.env
-      depends_on:
-        - streamcap
-      networks:
-        - streamcap-network
+    build: .             # 核心修改：同样改为本地构建
+    command: python -m app.api.video_stream_service
+    ports:
+      - "6007:6007"
+    environment:
+      - TZ=Asia/Shanghai
+      - CUSTOM_VIDEO_ROOT_DIR=./downloads
+    volumes:
+      - ./downloads:/app/downloads
+      - ./.env:/app/.env
+    depends_on:
+      - streamcap
+    networks:
+      - streamcap-network
 
 networks:
   streamcap-network:

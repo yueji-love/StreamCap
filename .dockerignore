@@ -26,3 +26,11 @@
 **/.iconset/
 **/*.icns
 assets/images
+
+# --- StreamCap Specific ---
+# 忽略下载的视频文件（这是打包变慢的主因）
+downloads/
+# 忽略导出的配置（如果有）
+config/*.json
+# 忽略生成的日志文件夹
+logs/
